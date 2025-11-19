@@ -16,18 +16,17 @@
 1. 在项目的 `dist` 目录下找到 `main.exe` 文件
 2. 双击运行即可使用
 
-### 方法二：从源代码运行
+### 方法二：使用虚拟环境从源代码运行
 
 1. 确保已安装 Python 3.7 或更高版本
 2. 克隆或下载本仓库
-3. 安装依赖：
+3. 运行环境搭建脚本（自动创建虚拟环境并安装依赖）：
+   ```powershell
+   .\setup_venv.ps1
    ```
-   pip install -r requirements.txt
-   ```
-4. 运行应用：
-   ```
-   python main.py
-   ```
+4. 脚本会提示是否立即启动应用，或按以下步骤手动运行：
+   - 激活虚拟环境：`.\venv\Scripts\Activate.ps1`
+   - 运行应用：`python main.py`
 
 ## 开发指南
 
@@ -53,13 +52,21 @@ XiaoMingTool/
 
 ### 打包应用
 
-使用 PyInstaller 打包应用为单个可执行文件：
+项目提供两种打包脚本，用于将应用程序打包为单个可执行文件：
 
-```
-python convert_svg_to_ico.py  # 确保有最新的图标\pyinstaller --onefile --windowed --icon=logo.ico main.py
+#### 标准打包（不使用虚拟环境）
+
+```powershell
+.\build_exe.ps1
 ```
 
-打包后的可执行文件将位于 `dist` 目录中。
+#### 优化打包（使用虚拟环境减小文件体积）
+
+```powershell
+.\build_exe_with_venv.ps1
+```
+
+优化打包脚本会创建一个干净的虚拟环境，仅安装必要的依赖，从而显著减小生成的可执行文件大小。打包完成后，可执行文件将位于 `dist` 目录中。
 
 ## 技术栈
 
@@ -67,6 +74,7 @@ python convert_svg_to_ico.py  # 确保有最新的图标\pyinstaller --onefile -
 - **PySimpleGUI** - GUI界面库
 - **PyInstaller** - 应用打包工具
 - **Pillow** - 图像处理库
+- **Python venv** - 虚拟环境管理工具
 
 ## 许可证
 

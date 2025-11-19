@@ -1,18 +1,20 @@
-import PySimpleGUI as sg
 import os
 import sys
-import base64
-from io import BytesIO
-from PIL import Image
+import PySimpleGUI as sg
 
 # 添加tools目录到Python路径
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-def load_svg_as_base64(svg_path):
-    """将SVG文件转换为base64字符串"""
-    with open(svg_path, 'r', encoding='utf-8') as f:
-        svg_content = f.read()
-    return base64.b64encode(svg_content.encode('utf-8')).decode('utf-8')
+# 先尝试从本地导入PySimpleGUI
+local_pysimplegui_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'PySimpleGUI-4.60.5')
+if os.path.exists(local_pysimplegui_path):
+    sys.path.insert(0, local_pysimplegui_path)
+    import PySimpleGUI as sg
+
+# 检查PySimpleGUI版本
+print(f'使用的PySimpleGUI版本: {sg.version}')
+
+# load_logo函数已删除，因为不再显示Logo
 
 def main():
     # 设置中文字体支持
@@ -21,23 +23,32 @@ def main():
     # 定义主题
     sg.theme('LightGrey1')
     
-    # 获取logo路径
-    logo_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'logo.svg')
+    # 创建布局 - 不显示Logo
+    layout = []
     
-    # 创建布局 - 添加Logo图片
-    layout = [
-        [sg.Image(data=load_svg_as_base64(logo_path), size=(100, 100), key='-LOGO-')],
+    # 添加其他元素
+    layout.extend([
         [sg.Text('小明工具箱', font=('SimHei', 14, 'bold'), justification='center', size=(40, 1))],
         [sg.Text(' ', size=(1, 1))],  # 空白行
         [sg.Button('打开音频配置', size=(20, 2), key='-AUDIO_CONFIG-')],
         [sg.Text(' ', size=(1, 2))]
-    ]
+    ])
     
     # 创建窗口
+    # 获取ico文件路径用于窗口图标，支持PyInstaller打包后的路径
+    if getattr(sys, 'frozen', False):
+        # 运行在打包后的EXE中
+        base_path = os.path.dirname(sys.executable)
+    else:
+        # 运行在Python解释器中
+        base_path = os.path.dirname(os.path.abspath(__file__))
+    
+    ico_path = os.path.join(base_path, 'logo.ico')
     window = sg.Window('小明工具箱', layout, 
                       size=(400, 300), 
                       element_justification='center',
-                      resizable=False)
+                      resizable=False,
+                      icon=ico_path if os.path.exists(ico_path) else None)
     
     # 事件循环
     while True:
@@ -45,6 +56,7 @@ def main():
         
         # 处理事件
         if event == sg.WIN_CLOSED or event == '-EXIT-':
+            # 不需要清理临时文件，因为已经不使用Logo了
             break
         
         elif event == '-AUDIO_CONFIG-':
